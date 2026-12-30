@@ -229,6 +229,12 @@ describe('Tickets Access Control, Workflows & Events', () => {
     expect(readRes.status).toBe(200);
     expect(readRes.body.data.isRead).toBe(true);
 
+    const afterReadRes = await request(app)
+      .get('/api/notifications')
+      .set('Authorization', `Bearer ${owner.token}`);
+    expect(afterReadRes.status).toBe(200);
+    expect(afterReadRes.body.data.some((item) => item._id === notifId)).toBe(false);
+
     // Search & stats check (partial character-by-character match)
     const searchRes = await request(app)
       .get('/api/tickets?search=timeo&status=resolved')

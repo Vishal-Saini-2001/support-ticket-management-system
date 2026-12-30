@@ -36,9 +36,7 @@ export function useMarkNotificationRead() {
       if (previous) {
         queryClient.setQueryData<NotificationItem[]>(
           notificationKeys.all,
-          previous.map((item) =>
-            item._id === notificationId ? { ...item, isRead: true } : item
-          )
+          previous.filter((item) => item._id !== notificationId)
         );
       }
       return { previous };

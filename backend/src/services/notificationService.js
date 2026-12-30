@@ -2,7 +2,7 @@ const Notification = require('../models/Notification');
 const ApiError = require('../utils/ApiError');
 
 async function getUserNotifications(userId) {
-  return Notification.find({ recipient: userId })
+  return Notification.find({ recipient: userId, isRead: false })
     .populate('ticket', 'title status priority')
     .sort({ createdAt: -1 });
 }

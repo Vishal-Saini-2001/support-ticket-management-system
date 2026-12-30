@@ -29,14 +29,22 @@ api.interceptors.response.use(
     if (typeof window !== 'undefined' && axios.isAxiosError(error) && error.response?.status === 401) {
       const requestUrl = error.config?.url || '';
       const isAuthEndpoint =
-        requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register');
+        requestUrl.includes('/auth/login') ||
+        requestUrl.includes('/auth/register') ||
+        requestUrl.includes('/auth/forgot-password') ||
+        requestUrl.includes('/auth/reset-password');
 
       if (!isAuthEndpoint) {
         window.localStorage.removeItem(TOKEN_STORAGE_KEY);
         window.localStorage.removeItem(USER_STORAGE_KEY);
 
         const currentPath = window.location.pathname;
-        if (currentPath !== '/login' && currentPath !== '/register') {
+        const isAuthPage =
+          currentPath === '/login' ||
+          currentPath === '/register' ||
+          currentPath === '/forgot-password' ||
+          currentPath === '/reset-password';
+        if (!isAuthPage) {
           window.location.replace('/login');
         }
       }

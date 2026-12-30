@@ -10,16 +10,25 @@ interface StatCardProps {
   label: string;
   value: number;
   icon?: LucideIcon;
+  iconClassName?: string;
   hint?: string;
   isLoading?: boolean;
   className?: string;
 }
 
-export function StatCard({ label, value, icon: Icon, hint, isLoading, className }: StatCardProps) {
+export function StatCard({
+  label,
+  value,
+  icon: Icon,
+  iconClassName,
+  hint,
+  isLoading,
+  className,
+}: StatCardProps) {
   if (isLoading) {
     return (
       <div className={cn('rounded-md border border-border bg-background p-4', className)}>
-        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-4 w-24 lg:h-5" />
         <Skeleton className="mt-3 h-7 w-14" />
       </div>
     );
@@ -37,10 +46,13 @@ export function StatCard({ label, value, icon: Icon, hint, isLoading, className 
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] font-medium text-muted">{label}</span>
+        <span className="text-[12px] font-medium text-muted lg:text-[14px]">{label}</span>
         {Icon ? (
           <Icon
-            className="h-4 w-4 text-muted transition-transform duration-150 group-hover:scale-110 group-hover:text-foreground"
+            className={cn(
+              'h-4 w-4 transition-transform duration-150 group-hover:scale-110 lg:h-5 lg:w-5',
+              iconClassName || 'text-muted group-hover:text-foreground'
+            )}
             aria-hidden="true"
           />
         ) : null}

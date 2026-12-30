@@ -91,24 +91,28 @@ export default function AdminDashboardPage() {
               label="Total tickets"
               value={stats?.total ?? 0}
               icon={FolderKanban}
+              iconClassName="text-violet-600 dark:text-violet-400"
               isLoading={statsQuery.isLoading}
             />
             <StatCard
               label="Open"
               value={stats?.byStatus.open ?? 0}
               icon={Inbox}
+              iconClassName="text-blue-600 dark:text-blue-400"
               isLoading={statsQuery.isLoading}
             />
             <StatCard
               label="In Progress"
               value={stats?.byStatus['in-progress'] ?? 0}
               icon={Clock}
+              iconClassName="text-amber-500 dark:text-amber-400"
               isLoading={statsQuery.isLoading}
             />
             <StatCard
               label="Resolved"
               value={stats?.byStatus.resolved ?? 0}
               icon={CheckCircle2}
+              iconClassName="text-emerald-600 dark:text-emerald-400"
               isLoading={statsQuery.isLoading}
             />
           </div>

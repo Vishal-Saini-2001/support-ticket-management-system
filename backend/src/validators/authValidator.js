@@ -20,8 +20,23 @@ const loginSchema = {
   }),
 };
 
+const forgotPasswordSchema = {
+  body: Joi.object({
+    email: emailSchema.required(),
+  }),
+};
+
+const resetPasswordSchema = {
+  body: Joi.object({
+    token: Joi.string().trim().min(10).max(256).required(),
+    password: Joi.string().min(6).max(128).required(),
+  }),
+};
+
 module.exports = {
   registerSchema,
   loginSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
 };
 

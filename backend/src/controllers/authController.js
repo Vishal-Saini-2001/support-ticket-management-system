@@ -20,10 +20,22 @@ const logout = asyncHandler(async (req, res) => {
   res.status(200).json({ message: 'Logged out successfully' });
 });
 
+const forgotPassword = asyncHandler(async (req, res) => {
+  const result = await authService.forgotPassword(req.body);
+  res.status(200).json(result);
+});
+
+const resetPassword = asyncHandler(async (req, res) => {
+  const result = await authService.resetPassword(req.body);
+  res.status(200).json(result);
+});
+
 module.exports = {
   register,
   login,
   getMe,
   logout,
+  forgotPassword,
+  resetPassword,
 };
 

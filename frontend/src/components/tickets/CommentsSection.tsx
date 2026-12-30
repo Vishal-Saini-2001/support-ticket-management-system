@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -52,6 +52,8 @@ export function CommentsSection({ ticketId, enableAiReply = false }: CommentsSec
   const commentsQuery = useTicketComments(ticketId);
   const addComment = useAddComment(ticketId);
   const suggestAiReply = useSuggestAiReply(ticketId);
+  const commentsListRef = useRef<HTMLDivElement>(null);
+  const prevCommentCountRef = useRef<number | null>(null);
 
   const {
     register,
@@ -113,6 +115,23 @@ export function CommentsSection({ ticketId, enableAiReply = false }: CommentsSec
 
   const comments = commentsQuery.data ?? [];
 
+  useEffect(() => {
+    if (commentsQuery.isLoading) {
+      return;
+    }
+
+    const prevCount = prevCommentCountRef.current;
+    prevCommentCountRef.current = comments.length;
+
+    // Scroll to the newest comment when a new one is added after initial load
+    if (prevCount !== null && comments.length > prevCount && commentsListRef.current) {
+      commentsListRef.current.scrollTo({
+        top: commentsListRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
+  }, [comments.length, commentsQuery.isLoading]);
+
   return (
     <section aria-labelledby="comments-heading" className="space-y-4">
       <div className="flex items-center justify-between">
@@ -153,7 +172,10 @@ export function CommentsSection({ ticketId, enableAiReply = false }: CommentsSec
           className="py-8"
         />
       ) : (
-        <div className="space-y-3">
+        <div
+          ref={commentsListRef}
+          className="max-h-[440px] space-y-3 overflow-y-auto pr-1.5"
+        >
           {comments.map((comment) => {
             const authorName = comment.author?.name || 'Unknown';
             const authorRole = comment.author?.role || 'user';

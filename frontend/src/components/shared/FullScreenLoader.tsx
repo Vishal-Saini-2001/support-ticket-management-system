@@ -42,13 +42,10 @@ export function FullScreenLoader({
           aria-hidden="true"
         />
         <span className="relative flex h-11 w-11 items-center justify-center rounded-md bg-accent text-white shadow-md">
-          <motion.span
-            animate={{ rotate: 360 }}
-            transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-            className="inline-flex items-center justify-center"
-          >
-            <LifeBuoy className="h-6 w-6" aria-hidden="true" />
-          </motion.span>
+          <LifeBuoy
+            className="h-6 w-6 origin-center animate-[spin_1.4s_linear_infinite]"
+            aria-hidden="true"
+          />
         </span>
       </motion.div>
     </motion.div>

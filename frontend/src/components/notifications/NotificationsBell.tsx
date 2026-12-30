@@ -31,8 +31,8 @@ export function NotificationsBell() {
   const notificationsQuery = useNotifications(isAuthenticated);
   const markRead = useMarkNotificationRead();
 
-  const notifications = notificationsQuery.data ?? [];
-  const unreadCount = notifications.filter((item) => !item.isRead).length;
+  const notifications = (notificationsQuery.data ?? []).filter((item) => !item.isRead);
+  const unreadCount = notifications.length;
 
   const handleNotificationClick = async (item: NotificationItem) => {
     if (!item.isRead) {
@@ -90,7 +90,7 @@ export function NotificationsBell() {
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0.5, opacity: 0 }}
                   transition={{ type: 'spring', stiffness: 450, damping: 24 }}
-                  className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-none text-white"
+                  className="pointer-events-none absolute -right-0.5 -top-0.5 flex h-[14px] min-w-[14px] items-center justify-center rounded-full bg-accent px-[3px] text-[9px] font-semibold leading-none text-white ring-2 ring-background"
                 >
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </motion.span>

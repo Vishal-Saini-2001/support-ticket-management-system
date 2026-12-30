@@ -133,7 +133,7 @@ export function Sidebar({
                 transition={{ duration: 0.14 }}
                 className="relative z-10 inline-flex shrink-0 items-center justify-center"
               >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
               </motion.span>
               {!isCollapsed ? (
                 <span className="relative z-10 truncate">{item.label}</span>
@@ -190,12 +190,12 @@ export function Sidebar({
             type="button"
             onClick={onToggleCollapse}
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-sm text-muted transition-colors duration-150 hover:bg-hover hover:text-foreground md:inline-flex"
+            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-sm text-muted transition-colors duration-150 hover:bg-hover hover:text-foreground md:inline-flex"
           >
             {isCollapsed ? (
-              <PanelLeftOpen className="h-4 w-4" />
+              <PanelLeftOpen className="h-[18px] w-[18px]" />
             ) : (
-              <PanelLeftClose className="h-4 w-4" />
+              <PanelLeftClose className="h-[18px] w-[18px]" />
             )}
           </button>
         </SimpleTooltip>
