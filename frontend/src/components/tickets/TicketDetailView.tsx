@@ -24,6 +24,7 @@ interface TicketDetailViewProps {
   ticketId: string;
   backHref: string;
   backLabel: string;
+  enableAiReply?: boolean;
   renderStatusControl?: (ticket: Ticket) => ReactNode;
   renderPriorityControl?: (ticket: Ticket) => ReactNode;
 }
@@ -32,6 +33,7 @@ export function TicketDetailView({
   ticketId,
   backHref,
   backLabel,
+  enableAiReply = false,
   renderStatusControl,
   renderPriorityControl,
 }: TicketDetailViewProps) {
@@ -109,7 +111,7 @@ export function TicketDetailView({
 
         <PageHeader
           title={ticket.title}
-          description={`Ticket #${ticket._id.slice(-6)} · Updated ${formatRelativeTime(ticket.updatedAt)}`}
+          className="mb-1.5"
           actions={
             <div className="flex items-center gap-2">
               {!isAdmin ? (
@@ -161,6 +163,11 @@ export function TicketDetailView({
             </div>
           }
         />
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[14px] text-muted mt-2">
+          <span>Ticket #{ticket._id.slice(-6)}</span>
+          <span>Updated {formatRelativeTime(ticket.updatedAt)}</span>
+        </div>
       </div>
 
       {/* Two-column layout */}
@@ -179,7 +186,7 @@ export function TicketDetailView({
             </p>
           </section>
 
-          <CommentsSection ticketId={ticketId} />
+          <CommentsSection ticketId={ticketId} enableAiReply={enableAiReply} />
         </div>
 
         {/* Right: Properties + Activity Timeline */}

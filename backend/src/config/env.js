@@ -22,6 +22,10 @@ const env = {
     email: process.env.ADMIN_EMAIL || 'admin@support.local',
     password: process.env.ADMIN_PASSWORD || 'Admin@123456',
   },
+  gemini: {
+    apiKey: process.env.GEMINI_API_KEY || '',
+    model: process.env.GEMINI_MODEL || 'gemini-4-hydrogen',
+  },
 };
 
 if (!env.jwtSecret) {

@@ -94,3 +94,34 @@ export interface ApiErrorPayload {
   errors?: ApiFieldError[];
 }
 
+export type AiSummarySectionKey =
+  | 'needs_attention'
+  | 'recent_activity'
+  | 'resolution_overview'
+  | 'overall_workload';
+
+export interface AiSummarySection {
+  key: AiSummarySectionKey;
+  title: string;
+  items: string[];
+}
+
+export interface AiSummaryPayload {
+  isEmpty: boolean;
+  sections: AiSummarySection[];
+}
+
+export interface AiDashboardSummaryResponse {
+  summary: AiSummaryPayload | null;
+  generatedAt: string | null;
+  isStale: boolean;
+  isUpdating: boolean;
+  cached: boolean;
+  status: 'idle' | 'generating' | 'ready' | 'failed';
+  refreshError: string | null;
+}
+
+export interface AiSuggestedReplyResponse {
+  reply: string;
+}
+

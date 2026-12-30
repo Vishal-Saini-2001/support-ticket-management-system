@@ -1,17 +1,28 @@
 'use client';
 
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2, MessageSquare, Send } from 'lucide-react';
+import { Loader2, MessageSquare, Send, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { CALM_EASE } from '@/components/ui/motion';
 import { useAddComment, useTicketComments } from '@/hooks/useTicketDetail';
+import { useSuggestAiReply } from '@/hooks/useAi';
+import { useAuth } from '@/hooks/useAuth';
 import { extractApiError } from '@/lib/errors';
 import { formatRelativeTime, getInitials } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SimpleTooltip } from '@/components/ui/tooltip';
@@ -28,19 +39,67 @@ const commentSchema = z.object({
 
 type CommentFormValues = z.infer<typeof commentSchema>;
 
-export function CommentsSection({ ticketId }: { ticketId: string }) {
+interface CommentsSectionProps {
+  ticketId: string;
+  enableAiReply?: boolean;
+}
+
+export function CommentsSection({ ticketId, enableAiReply = false }: CommentsSectionProps) {
+  const { user } = useAuth();
+  const canUseAiReply = enableAiReply && user?.role === 'admin';
+  const [pendingAiReply, setPendingAiReply] = useState<string | null>(null);
+
   const commentsQuery = useTicketComments(ticketId);
   const addComment = useAddComment(ticketId);
+  const suggestAiReply = useSuggestAiReply(ticketId);
 
   const {
     register,
     handleSubmit,
     reset,
+    getValues,
+    setValue,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<CommentFormValues>({
     resolver: zodResolver(commentSchema),
     defaultValues: { message: '' },
   });
+
+  const applyDraftReply = (replyText: string) => {
+    setValue('message', replyText, { shouldDirty: true, shouldValidate: true });
+    setFocus('message');
+    toast.success('AI reply drafted. Review and edit before posting.');
+  };
+
+  const handleGenerateAiReply = async () => {
+    if (!canUseAiReply || suggestAiReply.isPending) {
+      return;
+    }
+
+    try {
+      const result = await suggestAiReply.mutateAsync();
+      const suggestedReply = result.reply?.trim();
+
+      if (!suggestedReply) {
+        toast.error('AI could not generate a reply for this ticket. Please try again.');
+        return;
+      }
+
+      const currentDraft = getValues('message').trim();
+      if (currentDraft.length > 0) {
+        setPendingAiReply(suggestedReply);
+        return;
+      }
+
+      applyDraftReply(suggestedReply);
+    } catch (error) {
+      toast.error(
+        extractApiError(error, 'Failed to generate AI reply. Your current text was preserved.')
+          .message
+      );
+    }
+  };
 
   const onSubmit = async (values: CommentFormValues) => {
     try {
@@ -110,7 +169,7 @@ export function CommentsSection({ ticketId }: { ticketId: string }) {
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[11px] font-semibold text-accent">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[11px] font-semibold tracking-tight text-accent ring-1 ring-inset ring-accent/25">
                       {getInitials(authorName)}
                     </span>
                     <span className="truncate text-[13px] font-medium text-foreground">
@@ -161,7 +220,31 @@ export function CommentsSection({ ticketId }: { ticketId: string }) {
         {errors.message ? (
           <p className="text-[12px] text-red-600 dark:text-red-400">{errors.message.message}</p>
         ) : null}
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {canUseAiReply ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={suggestAiReply.isPending || isSubmitting}
+              onClick={() => {
+                void handleGenerateAiReply();
+              }}
+            >
+              {suggestAiReply.isPending ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" aria-hidden="true" />
+                  Generating…
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                  Generate AI Reply
+                </>
+              )}
+            </Button>
+          ) : null}
+
           <Button type="submit" size="sm" disabled={isSubmitting}>
             {isSubmitting ? (
               <>
@@ -177,6 +260,56 @@ export function CommentsSection({ ticketId }: { ticketId: string }) {
           </Button>
         </div>
       </form>
+
+      {canUseAiReply ? (
+        <Dialog
+          open={pendingAiReply !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setPendingAiReply(null);
+            }
+          }}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Replace existing comment draft?</DialogTitle>
+              <DialogDescription>
+                Your comment box already contains text. Replacing it will overwrite your current
+                draft with the AI-suggested reply below.
+              </DialogDescription>
+            </DialogHeader>
+
+            {pendingAiReply ? (
+              <div className="max-h-48 overflow-y-auto rounded-sm border border-border bg-surface p-3 text-[13px] leading-relaxed text-foreground whitespace-pre-wrap">
+                {pendingAiReply}
+              </div>
+            ) : null}
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setPendingAiReply(null)}
+              >
+                Keep my draft
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  if (pendingAiReply) {
+                    applyDraftReply(pendingAiReply);
+                  }
+                  setPendingAiReply(null);
+                }}
+              >
+                Replace draft
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </section>
   );
 }

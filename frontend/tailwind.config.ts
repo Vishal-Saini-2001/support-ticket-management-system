@@ -21,7 +21,7 @@ const config: Config = {
         muted: 'var(--muted)',
         hover: 'var(--hover)',
         accent: {
-          DEFAULT: 'var(--accent)',
+          DEFAULT: 'rgb(var(--accent-rgb) / <alpha-value>)',
           hover: 'var(--accent-hover)',
           foreground: '#FFFFFF',
         },

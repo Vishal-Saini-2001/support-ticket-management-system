@@ -16,6 +16,7 @@ import { PriorityBadge } from '@/components/shared/PriorityBadge';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { AdminStatsCharts } from '@/components/admin/AdminStatsCharts';
+import { AiSummaryCard } from '@/components/admin/AiSummaryCard';
 import { Badge } from '@/components/ui/badge';
 
 export default function AdminDashboardPage() {
@@ -111,6 +112,8 @@ export default function AdminDashboardPage() {
               isLoading={statsQuery.isLoading}
             />
           </div>
+
+          <AiSummaryCard />
 
           <AdminStatsCharts stats={stats} isLoading={statsQuery.isLoading} />
         </>

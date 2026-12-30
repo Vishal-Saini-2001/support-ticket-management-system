@@ -9,6 +9,7 @@ const Comment = require('../src/models/Comment');
 const ActivityLog = require('../src/models/ActivityLog');
 const Notification = require('../src/models/Notification');
 const RevokedToken = require('../src/models/RevokedToken');
+const AiSummary = require('../src/models/AiSummary');
 
 let mongoServer;
 
@@ -24,6 +25,7 @@ beforeAll(async () => {
     ActivityLog.init(),
     Notification.init(),
     RevokedToken.init(),
+    AiSummary.init(),
   ]);
 });
 
@@ -35,6 +37,7 @@ afterEach(async () => {
     Ticket.deleteMany({}),
     User.deleteMany({}),
     RevokedToken.deleteMany({}),
+    AiSummary.deleteMany({}),
   ]);
 });
 

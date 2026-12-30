@@ -228,7 +228,7 @@ export function Sidebar({
                 isCollapsed && 'justify-center px-1'
               )}
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[12px] font-semibold text-accent">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[11px] font-semibold tracking-tight text-accent ring-1 ring-inset ring-accent/25">
                 {getInitials(user?.name || 'User')}
               </span>
               {!isCollapsed ? (

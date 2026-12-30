@@ -154,6 +154,11 @@ async function deleteTicket(ticketId, user) {
 
   await Comment.deleteMany({ ticket: ticket._id });
   await ticket.deleteOne();
+
+  eventBus.emit(EVENTS.TICKET_DELETED, {
+    ticketId: ticket._id,
+    actor: user,
+  });
 }
 
 async function updateTicketStatus(ticketId, newStatus, actor) {

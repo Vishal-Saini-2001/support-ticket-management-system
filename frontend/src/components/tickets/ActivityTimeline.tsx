@@ -1,6 +1,7 @@
 'use client';
 
-import { History } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, History } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { CALM_EASE } from '@/components/ui/motion';
 import { useTicketActivity } from '@/hooks/useTicketDetail';
@@ -10,6 +11,9 @@ import type { ActivityLog } from '@/types/api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SimpleTooltip } from '@/components/ui/tooltip';
 import { ErrorState } from '@/components/shared/ErrorState';
+import { Button } from '@/components/ui/button';
+
+const INITIAL_VISIBLE_COUNT = 6;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -52,7 +56,12 @@ function formatActivitySentence(log: ActivityLog): string {
 
 export function ActivityTimeline({ ticketId }: { ticketId: string }) {
   const activityQuery = useTicketActivity(ticketId);
+  const [showAll, setShowAll] = useState(false);
+
   const logs = activityQuery.data ?? [];
+  const hasMore = logs.length > INITIAL_VISIBLE_COUNT;
+  const visibleLogs = showAll ? logs : logs.slice(0, INITIAL_VISIBLE_COUNT);
+  const hiddenCount = logs.length - INITIAL_VISIBLE_COUNT;
 
   return (
     <section
@@ -89,41 +98,68 @@ export function ActivityTimeline({ ticketId }: { ticketId: string }) {
       ) : logs.length === 0 ? (
         <p className="py-2 text-[13px] text-muted">No activity recorded yet.</p>
       ) : (
-        <ol className="relative space-y-3.5">
-          {logs.length > 1 ? (
-            <span
-              className="absolute bottom-5 left-1 top-2 w-px -translate-x-1/2 bg-border"
-              aria-hidden="true"
-            />
-          ) : null}
-          {logs.map((log, index) => (
-            <motion.li
-              key={log._id}
-              initial={{ opacity: 0, x: -4 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.16, delay: Math.min(index * 0.025, 0.15), ease: CALM_EASE }}
-              className="relative pl-5"
-            >
+        <div className="space-y-3">
+          <ol className="relative space-y-3.5">
+            {visibleLogs.length > 1 ? (
               <span
-                className="absolute left-1 top-[5px] h-2 w-2 -translate-x-1/2 rounded-full bg-muted ring-2 ring-background"
+                className="absolute bottom-5 left-1 top-2 w-px -translate-x-1/2 bg-border"
                 aria-hidden="true"
               />
-              <p className="text-[13px] leading-snug text-foreground">
-                {formatActivitySentence(log)}
-              </p>
-              <SimpleTooltip label={new Date(log.createdAt).toLocaleString()}>
-                <time
-                  dateTime={log.createdAt}
-                  className="mt-0.5 inline-block cursor-default text-[11px] text-muted"
+            ) : null}
+            {visibleLogs.map((log, index) => (
+              <motion.li
+                key={log._id}
+                initial={{ opacity: 0, x: -4 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{
+                  duration: 0.16,
+                  delay: Math.min(index * 0.025, 0.15),
+                  ease: CALM_EASE,
+                }}
+                className="relative pl-5"
+              >
+                <span
+                  className="absolute left-1 top-[5px] h-2 w-2 -translate-x-1/2 rounded-full bg-accent ring-2 ring-background"
+                  aria-hidden="true"
+                />
+                <p className="text-[13px] leading-snug text-foreground">
+                  {formatActivitySentence(log)}
+                </p>
+                <SimpleTooltip label={new Date(log.createdAt).toLocaleString()}>
+                  <time
+                    dateTime={log.createdAt}
+                    className="mt-0.5 inline-block cursor-default text-[11px] text-muted"
+                  >
+                    {formatRelativeTime(log.createdAt)}
+                  </time>
+                </SimpleTooltip>
+              </motion.li>
+            ))}
+          </ol>
+
+          {hasMore ? (
+            <div className="border-t border-border pt-2.5">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowAll((prev) => !prev)}
+                className="w-full justify-center text-muted hover:text-foreground"
+              >
+                <span>{showAll ? 'Show less' : `Show more (${hiddenCount} more)`}</span>
+                <motion.span
+                  animate={{ rotate: showAll ? 180 : 0 }}
+                  transition={{ duration: 0.2, ease: CALM_EASE }}
+                  className="inline-flex"
+                  aria-hidden="true"
                 >
-                  {formatRelativeTime(log.createdAt)}
-                </time>
-              </SimpleTooltip>
-            </motion.li>
-          ))}
-        </ol>
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </motion.span>
+              </Button>
+            </div>
+          ) : null}
+        </div>
       )}
     </section>
   );
 }
-

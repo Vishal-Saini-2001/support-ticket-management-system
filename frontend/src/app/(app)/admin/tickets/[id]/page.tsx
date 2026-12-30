@@ -49,6 +49,7 @@ export default function AdminTicketDetailPage() {
       ticketId={ticketId}
       backHref="/admin/tickets"
       backLabel="Back to all tickets"
+      enableAiReply
       renderStatusControl={(ticket: Ticket) => (
         <Select
           value={ticket.status}
