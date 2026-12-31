@@ -191,7 +191,7 @@ export function CommentsSection({ ticketId, enableAiReply = false }: CommentsSec
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[11px] font-semibold tracking-tight text-accent ring-1 ring-inset ring-accent/25">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-500/15 text-[11px] font-semibold tracking-tight text-indigo-700 ring-1 ring-inset ring-indigo-600/25 dark:bg-indigo-400/20 dark:text-indigo-200 dark:ring-indigo-300/35">
                       {getInitials(authorName)}
                     </span>
                     <span className="truncate text-[13px] font-medium text-foreground">

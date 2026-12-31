@@ -112,11 +112,11 @@ export function Sidebar({
               onClick={onCloseMobile}
               aria-label={item.label}
               className={cn(
-                'group relative flex items-center gap-2.5 rounded-sm px-2.5 py-2 text-[14px] transition-colors duration-150',
+                'group relative flex items-center rounded-sm px-2.5 py-2 text-[14px] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
                 isActive
                   ? 'font-medium text-foreground'
                   : 'text-muted hover:bg-hover hover:text-foreground',
-                isCollapsed && 'justify-center px-2'
+                isCollapsed ? 'justify-center gap-0 px-0' : 'gap-2.5'
               )}
             >
               {isActive ? (
@@ -135,9 +135,15 @@ export function Sidebar({
               >
                 <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
               </motion.span>
-              {!isCollapsed ? (
-                <span className="relative z-10 truncate">{item.label}</span>
-              ) : null}
+              <span
+                aria-hidden={isCollapsed}
+                className={cn(
+                  'relative z-10 overflow-hidden whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                  isCollapsed ? 'max-w-0 opacity-0' : 'max-w-[160px] truncate opacity-100'
+                )}
+              >
+                {item.label}
+              </span>
             </Link>
           </SimpleTooltip>
         );
@@ -146,13 +152,13 @@ export function Sidebar({
   );
 
   const sidebarContent = (
-    <div className="flex h-full flex-col border-r border-border bg-sidebar">
+    <div className="flex h-full flex-col overflow-hidden border-r border-border bg-sidebar">
       {/* Workspace header */}
       <div
         className={cn(
-          'flex border-b border-border',
+          'flex min-h-14 border-b border-border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
           isCollapsed
-            ? 'flex-col-reverse items-center justify-center gap-1.5 px-2 py-2.5'
+            ? 'flex-col items-center justify-center gap-1.5 px-2 py-2.5'
             : 'h-14 flex-row items-center justify-between px-3'
         )}
       >
@@ -161,23 +167,27 @@ export function Sidebar({
             href={isAdmin ? '/admin/dashboard' : '/dashboard'}
             onClick={onCloseMobile}
             className={cn(
-              'group flex items-center gap-2.5 rounded-sm px-1.5 py-1 transition-colors duration-150 hover:bg-hover',
-              isCollapsed && 'justify-center px-1'
+              'group flex items-center overflow-hidden rounded-sm px-1.5 py-1 transition-all duration-200 hover:bg-hover',
+              isCollapsed ? 'justify-center gap-0 px-1' : 'gap-2.5'
             )}
           >
             <motion.span
               whileHover={{ scale: 1.08, rotate: -6 }}
               whileTap={{ scale: 0.95 }}
               transition={{ duration: 0.16 }}
-              className="flex h-6 w-6 items-center justify-center rounded-sm bg-accent text-white"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-accent text-white"
             >
               <LifeBuoy className="h-3.5 w-3.5" aria-hidden="true" />
             </motion.span>
-            {!isCollapsed ? (
-              <span className="text-[14px] font-semibold tracking-tight text-foreground">
-                Helpdesk
-              </span>
-            ) : null}
+            <span
+              aria-hidden={isCollapsed}
+              className={cn(
+                'overflow-hidden whitespace-nowrap text-[14px] font-semibold tracking-tight text-foreground transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                isCollapsed ? 'max-w-0 opacity-0' : 'max-w-[120px] opacity-100'
+              )}
+            >
+              Helpdesk
+            </span>
           </Link>
         </SimpleTooltip>
 
@@ -217,31 +227,35 @@ export function Sidebar({
       </nav>
 
       {/* Bottom User Menu */}
-      <div className="border-t border-border p-2">
+      <div className="border-t border-border p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
               aria-label="Account menu"
               className={cn(
-                'flex w-full items-center gap-2.5 rounded-sm px-2 py-2 text-left transition-colors duration-150 hover:bg-hover',
-                isCollapsed && 'justify-center px-1'
+                'flex w-full items-center overflow-hidden rounded-sm px-2 py-2 text-left transition-all duration-200 hover:bg-hover',
+                isCollapsed ? 'justify-center gap-0 px-1' : 'gap-2.5'
               )}
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[11px] font-semibold tracking-tight text-accent ring-1 ring-inset ring-accent/25">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-500/15 text-[11px] font-semibold tracking-tight text-indigo-700 ring-1 ring-inset ring-indigo-600/25 dark:bg-indigo-400/20 dark:text-indigo-200 dark:ring-indigo-300/35">
                 {getInitials(user?.name || 'User')}
               </span>
-              {!isCollapsed ? (
-                <>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[13px] font-medium text-foreground">
-                      {user?.name}
-                    </div>
-                    <div className="truncate text-[11px] text-muted">{user?.email}</div>
+              <div
+                aria-hidden={isCollapsed}
+                className={cn(
+                  'flex min-w-0 flex-1 items-center gap-2 overflow-hidden transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                  isCollapsed ? 'max-w-0 flex-none opacity-0' : 'max-w-[180px] opacity-100'
+                )}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[13px] font-medium text-foreground">
+                    {user?.name}
                   </div>
-                  <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
-                </>
-              ) : null}
+                  <div className="truncate text-[11px] text-muted">{user?.email}</div>
+                </div>
+                <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
+              </div>
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" side="top" className="w-60">
@@ -281,19 +295,19 @@ export function Sidebar({
   return (
     <>
       {/* Desktop sidebar */}
-      <motion.aside
-        initial={false}
-        animate={{ width: collapsed ? 64 : 240 }}
-        transition={{ duration: 0.18, ease: CALM_EASE }}
-        className="hidden shrink-0 md:block"
+      <aside
+        className={cn(
+          'hidden shrink-0 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:block',
+          collapsed ? 'w-16' : 'w-[200px] min-[1025px]:w-[240px]'
+        )}
       >
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
-      </motion.aside>
+      </aside>
 
       {/* Mobile drawer */}
       <AnimatePresence>
         {mobileOpen ? (
-          <div className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <div className="fixed inset-x-0 top-0 z-50 flex h-dvh md:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

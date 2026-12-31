@@ -69,7 +69,7 @@ export function ActivityTimeline({ ticketId }: { ticketId: string }) {
       className="rounded-md border border-border bg-background p-4 space-y-3"
     >
       <div className="flex items-center gap-2">
-        <History className="h-4 w-4 text-muted" aria-hidden="true" />
+        <History className="h-[18px] w-[18px] text-muted" aria-hidden="true" />
         <h2 id="activity-heading" className="text-[14px] font-semibold text-foreground">
           Activity
         </h2>

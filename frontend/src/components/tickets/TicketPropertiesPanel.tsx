@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Ticket, User } from '@/types/api';
 import { CALM_EASE } from '@/components/ui/motion';
@@ -48,7 +49,10 @@ export function TicketPropertiesPanel({
       aria-label="Ticket properties"
       className="rounded-md border border-border bg-background p-4 space-y-4"
     >
-      <h2 className="text-[14px] font-semibold text-foreground">Properties</h2>
+      <div className="flex items-center gap-2">
+        <SlidersHorizontal className="h-[18px] w-[18px] text-muted" aria-hidden="true" />
+        <h2 className="text-[14px] font-semibold text-foreground">Properties</h2>
+      </div>
 
       <dl className="space-y-3 text-[13px]">
         <div className="flex items-center justify-between gap-3">

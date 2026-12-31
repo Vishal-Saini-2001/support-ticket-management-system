@@ -13,6 +13,7 @@ import { StatCard } from '@/components/shared/StatCard';
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { PriorityBadge } from '@/components/shared/PriorityBadge';
+import { TicketMobileCard } from '@/components/tickets/TicketMobileCard';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { AdminStatsCharts } from '@/components/admin/AdminStatsCharts';
@@ -31,7 +32,7 @@ export default function AdminDashboardPage() {
       key: 'title',
       header: 'Title',
       render: (ticket) => (
-        <span className="block max-w-[300px] truncate font-medium text-foreground">
+        <span className="block max-w-full truncate font-medium text-foreground md:max-w-[300px]">
           {ticket.title}
         </span>
       ),
@@ -72,7 +73,11 @@ export default function AdminDashboardPage() {
       <PageHeader
         title="Admin Dashboard"
         description="Global ticket metrics, workload distribution, and triage queue."
-        actions={<Badge tone="accent">Admin</Badge>}
+        actions={
+          <Badge tone="accent" className="px-3.5 py-1 font-bold">
+            Admin
+          </Badge>
+        }
       />
 
       {/* Global Stat Cards */}
@@ -154,6 +159,7 @@ export default function AdminDashboardPage() {
             isLoading={recentTicketsQuery.isLoading}
             skeletonCount={4}
             onRowClick={(ticket) => router.push(`/admin/tickets/${ticket._id}`)}
+            renderMobileCard={(ticket) => <TicketMobileCard ticket={ticket} showCreator />}
             emptyState={
               <EmptyState
                 title="No tickets in workspace"

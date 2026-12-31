@@ -14,6 +14,7 @@ import { StatCard } from '@/components/shared/StatCard';
 import { DataTable, type DataTableColumn } from '@/components/shared/DataTable';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { PriorityBadge } from '@/components/shared/PriorityBadge';
+import { TicketMobileCard } from '@/components/tickets/TicketMobileCard';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { Button } from '@/components/ui/button';
@@ -30,7 +31,7 @@ export default function UserDashboardPage() {
       key: 'title',
       header: 'Title',
       render: (ticket) => (
-        <div className="min-w-0">
+        <div className="min-w-0 max-w-full">
           <p className="truncate font-medium text-foreground">{ticket.title}</p>
         </div>
       ),
@@ -150,6 +151,7 @@ export default function UserDashboardPage() {
             isLoading={recentTicketsQuery.isLoading}
             skeletonCount={4}
             onRowClick={(ticket) => router.push(`/tickets/${ticket._id}`)}
+            renderMobileCard={(ticket) => <TicketMobileCard ticket={ticket} />}
             emptyState={
               <EmptyState
                 title="No tickets yet"

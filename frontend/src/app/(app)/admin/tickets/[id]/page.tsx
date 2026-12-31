@@ -58,7 +58,7 @@ export default function AdminTicketDetailPage() {
             void handleStatusChange(val as TicketStatus);
           }}
         >
-          <SelectTrigger aria-label="Change ticket status" className="h-8 w-[150px] px-2">
+          <SelectTrigger aria-label="Change ticket status" className="h-9 w-[154px] pl-1.5 pr-2.5">
             <SelectValue>
               <StatusBadge status={ticket.status} />
             </SelectValue>
@@ -80,7 +80,7 @@ export default function AdminTicketDetailPage() {
             void handlePriorityChange(val as TicketPriority);
           }}
         >
-          <SelectTrigger aria-label="Change ticket priority" className="h-8 w-[150px] px-2">
+          <SelectTrigger aria-label="Change ticket priority" className="h-9 w-[154px] pl-1.5 pr-2.5">
             <SelectValue>
               <PriorityBadge priority={ticket.priority} />
             </SelectValue>

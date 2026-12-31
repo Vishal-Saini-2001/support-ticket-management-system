@@ -18,6 +18,7 @@ interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   keyExtractor: (row: T) => string;
   onRowClick?: (row: T) => void;
+  renderMobileCard?: (row: T) => ReactNode;
   isLoading?: boolean;
   skeletonCount?: number;
   emptyState?: ReactNode;
@@ -28,6 +29,7 @@ export function DataTable<T>({
   columns,
   keyExtractor,
   onRowClick,
+  renderMobileCard,
   isLoading,
   skeletonCount = 5,
   emptyState,
@@ -146,18 +148,27 @@ export function DataTable<T>({
                   : undefined
               }
               className={cn(
-                'rounded-md border border-border bg-background p-4 transition-colors duration-150',
+                'overflow-hidden rounded-md border border-border bg-background p-4 transition-colors duration-150',
                 onRowClick ? 'cursor-pointer hover:bg-hover' : ''
               )}
             >
-              <div className="space-y-2.5">
-                {columns.map((col) => (
-                  <div key={col.key} className="flex items-center justify-between gap-3 text-[13px]">
-                    <span className="text-[12px] text-muted">{col.header}</span>
-                    <div className="text-right">{col.render(row)}</div>
-                  </div>
-                ))}
-              </div>
+              {renderMobileCard ? (
+                renderMobileCard(row)
+              ) : (
+                <div className="space-y-2.5">
+                  {columns.map((col) => (
+                    <div
+                      key={col.key}
+                      className="flex min-w-0 items-center justify-between gap-3 text-[13px]"
+                    >
+                      <span className="shrink-0 text-[12px] text-muted">{col.header}</span>
+                      <div className="flex min-w-0 flex-1 justify-end overflow-hidden text-right">
+                        {col.render(row)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </motion.div>
           );
         })}

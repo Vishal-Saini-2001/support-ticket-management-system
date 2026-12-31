@@ -130,7 +130,7 @@ export function AiSummaryCard() {
         onClick={() => setIsExpanded((prev) => !prev)}
         className="group flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors duration-150 hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
       >
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-start gap-2.5">
           <motion.span
             whileHover={{ rotate: 12, scale: 1.06 }}
             transition={{ duration: 0.2, ease: CALM_EASE }}
@@ -206,169 +206,179 @@ export function AiSummaryCard() {
               isExpanded ? 'translate-y-0' : '-translate-y-2'
             )}
           >
-              {summaryQuery.isLoading || (!hasSummary && data?.isUpdating) ? (
-                <div className="space-y-3" aria-busy="true" aria-label="Generating AI summary">
-                  <div className="flex items-center gap-2 text-[12px] text-muted">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" aria-hidden="true" />
-                    <span>Analyzing ticket data and preparing your summary…</span>
-                  </div>
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    {Array.from({ length: 2 }).map((_, idx) => (
-                      <div
-                        key={idx}
-                        className="space-y-2 rounded-sm border border-border bg-surface p-3.5"
-                      >
+            {summaryQuery.isLoading || isRefreshing || (!hasSummary && data?.isUpdating) ? (
+              <div className="space-y-3" aria-busy="true" aria-label="Generating AI summary">
+                <div className="flex items-center gap-2 text-[12px] text-muted">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" aria-hidden="true" />
+                  <span>
+                    {hasSummary
+                      ? 'Updating summary with the latest ticket activity…'
+                      : 'Analyzing ticket data and preparing your summary…'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                  {Array.from({ length: 4 }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className="space-y-3 rounded-sm border border-border bg-surface/60 p-4"
+                    >
+                      <div className="flex items-center gap-2 border-b border-border pb-2.5">
+                        <Skeleton className="h-4 w-4 rounded-sm" />
                         <Skeleton className="h-4 w-32" />
+                      </div>
+                      <div className="space-y-2">
                         <Skeleton className="h-3.5 w-full" />
                         <Skeleton className="h-3.5 w-5/6" />
+                        <Skeleton className="h-3.5 w-2/3" />
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
                 </div>
-              ) : summaryQuery.isError && !hasSummary ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.22, ease: CALM_EASE }}
-                  role="alert"
-                  className="flex items-start gap-2.5 rounded-sm border border-border bg-surface p-3.5 text-[13px]"
-                >
-                  <AlertCircle
-                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
-                    aria-hidden="true"
-                  />
-                  <div className="space-y-0.5">
-                    <p className="font-medium text-foreground">
-                      AI summary is currently unavailable
-                    </p>
-                    <p className="text-[12px] text-muted">
-                      {
-                        extractApiError(
-                          summaryQuery.error,
-                          'Could not generate the summary right now. It will retry automatically on your next dashboard visit.'
-                        ).message
-                      }
-                    </p>
-                  </div>
-                </motion.div>
-              ) : data?.summary?.isEmpty ? (
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.22, ease: CALM_EASE }}
-                  className="text-[13px] text-muted"
-                >
-                  No tickets have been submitted yet. Once tickets are created, an automatic AI
-                  overview will appear here.
-                </motion.p>
-              ) : data?.summary && data.summary.sections.length > 0 ? (
-                <div className="space-y-3">
-                  {data.refreshError ? (
-                    <motion.p
-                      initial={{ opacity: 0, y: -4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.2, ease: CALM_EASE }}
-                      role="status"
-                      className="flex items-center gap-1.5 text-[12px] text-amber-700 dark:text-amber-400"
-                    >
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>
-                        Showing the previous summary because refreshing failed: {data.refreshError}
-                      </span>
-                    </motion.p>
-                  ) : null}
+              </div>
+            ) : summaryQuery.isError && !hasSummary ? (
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, ease: CALM_EASE }}
+                role="alert"
+                className="flex items-start gap-2.5 rounded-sm border border-border bg-surface p-3.5 text-[13px]"
+              >
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                  aria-hidden="true"
+                />
+                <div className="space-y-0.5">
+                  <p className="font-medium text-foreground">
+                    AI summary is currently unavailable
+                  </p>
+                  <p className="text-[12px] text-muted">
+                    {
+                      extractApiError(
+                        summaryQuery.error,
+                        'Could not generate the summary right now. It will retry automatically on your next dashboard visit.'
+                      ).message
+                    }
+                  </p>
+                </div>
+              </motion.div>
+            ) : data?.summary?.isEmpty ? (
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.22, ease: CALM_EASE }}
+                className="text-[13px] text-muted"
+              >
+                No tickets have been submitted yet. Once tickets are created, an automatic AI
+                overview will appear here.
+              </motion.p>
+            ) : data?.summary && data.summary.sections.length > 0 ? (
+              <div className="space-y-3">
+                {data.refreshError ? (
+                  <motion.p
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2, ease: CALM_EASE }}
+                    role="status"
+                    className="flex items-center gap-1.5 text-[12px] text-amber-700 dark:text-amber-400"
+                  >
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      Showing the previous summary because refreshing failed: {data.refreshError}
+                    </span>
+                  </motion.p>
+                ) : null}
 
-                  <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-                    {SECTION_ORDER.map((sectionKey, sectionIdx) => {
-                      const meta = SECTION_META[sectionKey];
-                      const Icon = meta.icon;
-                      const EmptyIcon = meta.emptyIcon;
-                      const matched = data.summary?.sections.find((s) => s.key === sectionKey);
-                      const items = matched?.items ?? [];
+                <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                  {SECTION_ORDER.map((sectionKey, sectionIdx) => {
+                    const meta = SECTION_META[sectionKey];
+                    const Icon = meta.icon;
+                    const EmptyIcon = meta.emptyIcon;
+                    const matched = data.summary?.sections.find((s) => s.key === sectionKey);
+                    const items = matched?.items ?? [];
 
-                      return (
-                        <motion.div
-                          key={sectionKey}
-                          initial={{ opacity: 0, y: 14, scale: 0.985 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          whileHover={{ y: -2, transition: { duration: 0.28, ease: CALM_EASE } }}
-                          transition={{
-                            duration: 0.45,
-                            delay: Math.min(sectionIdx * 0.12, 0.48),
-                            ease: CALM_EASE,
-                          }}
-                          className="group/card flex flex-col rounded-sm border border-border bg-surface/60 p-4 transition-colors duration-150 hover:bg-surface"
-                        >
-                          <h3 className="mb-3 flex items-center gap-2 border-b border-border pb-2.5 text-[15px] font-semibold text-foreground">
-                            <Icon
+                    return (
+                      <motion.div
+                        key={sectionKey}
+                        initial={{ opacity: 0, y: 14, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        whileHover={{ y: -2, transition: { duration: 0.28, ease: CALM_EASE } }}
+                        transition={{
+                          duration: 0.45,
+                          delay: Math.min(sectionIdx * 0.12, 0.48),
+                          ease: CALM_EASE,
+                        }}
+                        className="group/card flex flex-col rounded-sm border border-border bg-surface/60 p-4 transition-colors duration-150 hover:bg-surface"
+                      >
+                        <h3 className="mb-3 flex items-center gap-2 border-b border-border pb-2.5 text-[15px] font-semibold text-foreground">
+                          <Icon
+                            className={cn(
+                              'h-4 w-4 shrink-0 transition-transform duration-150 group-hover/card:scale-110',
+                              meta.iconClassName
+                            )}
+                            aria-hidden="true"
+                          />
+                          <span>{matched?.title || meta.title}</span>
+                        </h3>
+                        {items.length > 0 ? (
+                          <ul className="space-y-1.5 text-[13px] leading-relaxed text-foreground/90">
+                            {items.map((item, idx) => (
+                              <motion.li
+                                key={`${sectionKey}-${idx}`}
+                                initial={{ opacity: 0, x: -4 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{
+                                  duration: 0.34,
+                                  delay: Math.min(sectionIdx * 0.12 + idx * 0.06, 0.72),
+                                  ease: CALM_EASE,
+                                }}
+                                className="flex items-start gap-2"
+                              >
+                                <span
+                                  className={cn(
+                                    'mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full',
+                                    meta.bulletClassName
+                                  )}
+                                  aria-hidden="true"
+                                />
+                                <span>{item}</span>
+                              </motion.li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <motion.div
+                            initial={{ opacity: 0, scale: 0.96 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{
+                              duration: 0.4,
+                              delay: Math.min(sectionIdx * 0.12 + 0.14, 0.55),
+                              ease: CALM_EASE,
+                            }}
+                            className="flex flex-1 flex-col items-center justify-center gap-2.5 py-5 text-center"
+                          >
+                            <span
                               className={cn(
-                                'h-4 w-4 shrink-0 transition-transform duration-150 group-hover/card:scale-110',
-                                meta.iconClassName
+                                'flex h-14 w-14 items-center justify-center rounded-full',
+                                meta.emptyBadgeClassName
                               )}
                               aria-hidden="true"
-                            />
-                            <span>{matched?.title || meta.title}</span>
-                          </h3>
-                          {items.length > 0 ? (
-                            <ul className="space-y-1.5 text-[13px] leading-relaxed text-foreground/90">
-                              {items.map((item, idx) => (
-                                <motion.li
-                                  key={`${sectionKey}-${idx}`}
-                                  initial={{ opacity: 0, x: -4 }}
-                                  animate={{ opacity: 1, x: 0 }}
-                                  transition={{
-                                    duration: 0.34,
-                                    delay: Math.min(sectionIdx * 0.12 + idx * 0.06, 0.72),
-                                    ease: CALM_EASE,
-                                  }}
-                                  className="flex items-start gap-2"
-                                >
-                                  <span
-                                    className={cn(
-                                      'mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full',
-                                      meta.bulletClassName
-                                    )}
-                                    aria-hidden="true"
-                                  />
-                                  <span>{item}</span>
-                                </motion.li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <motion.div
-                              initial={{ opacity: 0, scale: 0.96 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{
-                                duration: 0.4,
-                                delay: Math.min(sectionIdx * 0.12 + 0.14, 0.55),
-                                ease: CALM_EASE,
-                              }}
-                              className="flex flex-1 flex-col items-center justify-center gap-2.5 py-5 text-center"
                             >
-                              <span
-                                className={cn(
-                                  'flex h-14 w-14 items-center justify-center rounded-full',
-                                  meta.emptyBadgeClassName
-                                )}
-                                aria-hidden="true"
-                              >
-                                <EmptyIcon className="h-8 w-8" />
-                              </span>
-                              <p className="max-w-[280px] text-[13px] leading-relaxed text-muted">
-                                {meta.emptyMessage}
-                              </p>
-                            </motion.div>
-                          )}
-                        </motion.div>
-                      );
-                    })}
-                  </div>
+                              <EmptyIcon className="h-8 w-8" />
+                            </span>
+                            <p className="max-w-[280px] text-[13px] leading-relaxed text-muted">
+                              {meta.emptyMessage}
+                            </p>
+                          </motion.div>
+                        )}
+                      </motion.div>
+                    );
+                  })}
                 </div>
-              ) : (
-                <p className="text-[13px] text-muted">
-                  No summary insights are available right now.
-                </p>
-              )}
+              </div>
+            ) : (
+              <p className="text-[13px] text-muted">
+                No summary insights are available right now.
+              </p>
+            )}
           </div>
         </div>
       </div>

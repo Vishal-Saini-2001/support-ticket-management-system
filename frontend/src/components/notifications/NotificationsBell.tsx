@@ -73,14 +73,14 @@ export function NotificationsBell() {
             aria-label={
               unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'
             }
-            className="relative"
+            className="relative h-9 w-9"
           >
             <motion.span
               whileHover={{ rotate: [0, -14, 14, -8, 6, 0] }}
               transition={{ duration: 0.4 }}
               className="inline-flex items-center justify-center"
             >
-              <Bell className="h-4 w-4 text-muted" />
+              <Bell className="h-[18px] w-[18px] text-muted" />
             </motion.span>
             <AnimatePresence>
               {unreadCount > 0 ? (

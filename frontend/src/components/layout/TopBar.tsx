@@ -40,7 +40,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
   const themeLabel = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur-sm sm:px-6">
+    <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur-sm sm:px-6 md:sticky md:inset-x-auto md:top-0">
       {/* Left: mobile menu + breadcrumbs */}
       <div className="flex min-w-0 items-center gap-2">
         <button
@@ -81,6 +81,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
             size="icon"
             onClick={toggleTheme}
             aria-label={themeLabel}
+            className="h-9 w-9"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -92,9 +93,9 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
                 className="inline-flex items-center justify-center"
               >
                 {theme === 'dark' ? (
-                  <Sun className="h-4 w-4 text-muted" aria-hidden="true" />
+                  <Sun className="h-[18px] w-[18px] text-muted" aria-hidden="true" />
                 ) : (
-                  <Moon className="h-4 w-4 text-muted" aria-hidden="true" />
+                  <Moon className="h-[18px] w-[18px] text-muted" aria-hidden="true" />
                 )}
               </motion.span>
             </AnimatePresence>

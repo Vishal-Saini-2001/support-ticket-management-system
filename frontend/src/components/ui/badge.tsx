@@ -9,10 +9,10 @@ export function Badge({ className, tone = 'neutral', ...props }: BadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium leading-4',
+        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium leading-4 backdrop-blur-[2px]',
         tone === 'accent'
-          ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-          : 'bg-hover text-muted',
+          ? 'bg-indigo-500/15 text-indigo-800 dark:bg-indigo-400/15 dark:text-indigo-300'
+          : 'bg-neutral-500/15 text-neutral-700 dark:bg-neutral-400/15 dark:text-neutral-200',
         className
       )}
       {...props}

@@ -99,69 +99,75 @@ export function TicketDetailView({
     }
   };
 
+  const actionButtons = (
+    <>
+      {!isAdmin ? (
+        canModify ? (
+          <Link href={`/tickets/${ticketId}/edit`}>
+            <Button variant="secondary" size="sm">
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+              Edit
+            </Button>
+          </Link>
+        ) : (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span tabIndex={0} className="inline-block">
+                <Button variant="secondary" size="sm" disabled>
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  Edit
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{lockedReason}</TooltipContent>
+          </Tooltip>
+        )
+      ) : null}
+
+      {canModify ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => setDeleteOpen(true)}
+          className="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+        >
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+          Delete
+        </Button>
+      ) : (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span tabIndex={0} className="inline-block">
+              <Button variant="secondary" size="sm" disabled>
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Delete
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{lockedReason}</TooltipContent>
+        </Tooltip>
+      )}
+    </>
+  );
+
   return (
     <div className="space-y-6">
       <div>
-        <Link href={backHref}>
-          <Button variant="ghost" size="sm" className="-ml-2 mb-3 text-muted">
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            {backLabel}
-          </Button>
-        </Link>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <Link href={backHref} className="min-w-0 sm:shrink-0">
+            <Button variant="ghost" size="sm" className="-ml-2 max-w-full whitespace-nowrap text-muted">
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate sm:overflow-visible">{backLabel}</span>
+            </Button>
+          </Link>
+
+          <div className="flex shrink-0 items-center gap-2 sm:hidden">{actionButtons}</div>
+        </div>
 
         <PageHeader
           title={ticket.title}
-          className="mb-1.5"
-          actions={
-            <div className="flex items-center gap-2">
-              {!isAdmin ? (
-                canModify ? (
-                  <Link href={`/tickets/${ticketId}/edit`}>
-                    <Button variant="secondary" size="sm">
-                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                      Edit
-                    </Button>
-                  </Link>
-                ) : (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span tabIndex={0} className="inline-block">
-                        <Button variant="secondary" size="sm" disabled>
-                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                          Edit
-                        </Button>
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent>{lockedReason}</TooltipContent>
-                  </Tooltip>
-                )
-              ) : null}
-
-              {canModify ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setDeleteOpen(true)}
-                  className="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Delete
-                </Button>
-              ) : (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span tabIndex={0} className="inline-block">
-                      <Button variant="secondary" size="sm" disabled>
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        Delete
-                      </Button>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent>{lockedReason}</TooltipContent>
-                </Tooltip>
-              )}
-            </div>
-          }
+          className="mb-1.5 gap-0 sm:gap-3"
+          actions={<div className="hidden items-center gap-2 sm:flex">{actionButtons}</div>}
         />
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-[14px] text-muted mt-2">

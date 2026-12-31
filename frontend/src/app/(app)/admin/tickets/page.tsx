@@ -16,6 +16,7 @@ import { PriorityBadge } from '@/components/shared/PriorityBadge';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { TicketFiltersBar } from '@/components/tickets/TicketFiltersBar';
+import { TicketMobileCard } from '@/components/tickets/TicketMobileCard';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -90,7 +91,7 @@ function AdminTicketsContent() {
       key: 'title',
       header: 'Title',
       render: (ticket) => (
-        <span className="block max-w-[280px] truncate font-medium text-foreground">
+        <span className="block max-w-full truncate font-medium text-foreground md:max-w-[280px]">
           {ticket.title}
         </span>
       ),
@@ -104,7 +105,7 @@ function AdminTicketsContent() {
             ? (ticket.createdBy as User)
             : null;
         return (
-          <div className="min-w-0">
+          <div className="min-w-0 max-w-full">
             <div className="truncate text-[13px] font-medium text-foreground">
               {creator?.name || 'User'}
             </div>
@@ -182,6 +183,7 @@ function AdminTicketsContent() {
             keyExtractor={(ticket) => ticket._id}
             isLoading={isLoading}
             onRowClick={(ticket) => appRouter.push(`/admin/tickets/${ticket._id}`)}
+            renderMobileCard={(ticket) => <TicketMobileCard ticket={ticket} showCreator />}
             emptyState={
               hasActiveFilters ? (
                 <EmptyState

@@ -52,7 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [router, user?.role]);
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="flex min-h-dvh overflow-x-clip bg-background text-foreground">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-3 focus:py-1.5 focus:text-[13px] focus:font-medium focus:text-white"
@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         onCloseMobile={() => setMobileOpen(false)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col pt-14 md:pt-0">
         <TopBar onOpenMobileMenu={() => setMobileOpen(true)} />
         <main id="main-content" className="mx-auto w-full max-w-[1100px] flex-1 px-4 py-8 sm:px-8">
           <motion.div
